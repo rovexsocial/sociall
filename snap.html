@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>RØVEX</title>
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="modulepreload" href="https://esm.sh/@snap/camera-kit@1.24.1/es2022/camera-kit.bundle.mjs" crossorigin>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #stage{position:fixed;inset:0;background:#000}
@@ -16,29 +18,92 @@ canvas{display:none}
 <div id="stage"><video id="video" autoplay playsinline muted></video><canvas id="snap"></canvas><div id="status">جارٍ تحميل عدسات Snap...</div></div>
 <script>
 "use strict";
-var state={kit:null,session:null,mod:null,stream:null,lenses:[],active:-1,facing:"user",rec:null,chunks:[],init:false};
+/* Performance: capped capture/render resolution, 30fps limit, no double
+   video rendering behind the lens canvas, single-flight lens switching,
+   pause when hidden, adaptive render-size downgrade if fps stays low. */
+var state={kit:null,session:null,mod:null,source:null,stream:null,lenses:[],active:-1,facing:"user",rec:null,chunks:[],init:false,applying:false,queued:-2,renderCap:1280,fpsTimer:0};
 function post(msg,transfer){parent.postMessage(Object.assign({rovexSnap:1},msg),transfer&&transfer.length?{targetOrigin:"*",transfer:transfer}:{targetOrigin:"*"});}
 function status(t){document.getElementById("status").textContent=t;}
 function timeout(p,ms,stage){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){var e=new Error("انتهت مهلة "+stage);e.name="SnapTimeout";rej(e);},ms);})]);}
+function deviceCap(){
+  var mem=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
+  if(mem<=2||cores<=2)return 640;
+  if(mem<=4||cores<=4)return 960;
+  return 1280;
+}
 async function startStream(){
   if(state.stream)state.stream.getTracks().forEach(function(t){t.stop();});
-  try{state.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:state.facing},audio:true});}
-  catch(e){state.stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
-  document.getElementById("video").srcObject=state.stream;
+  var cap=state.renderCap;
+  var video={facingMode:state.facing,width:{ideal:cap},height:{ideal:Math.round(cap*9/16)},frameRate:{ideal:30,max:30}};
+  try{state.stream=await navigator.mediaDevices.getUserMedia({video:video,audio:true});}
+  catch(e){
+    try{state.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:state.facing,frameRate:{ideal:30,max:30}},audio:true});}
+    catch(e2){state.stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
+  }
+  var v=document.getElementById("video");v.srcObject=state.stream;
+  if(state.active>=0){v.style.display="none";}else{v.style.display="block";v.play&&v.play().catch(function(){});}
 }
 async function setSource(){
   if(!state.session||!state.mod||!state.stream)return;
   var front=state.facing!=="environment";
-  var opts={cameraType:front?"front":"back",disableSourceAudio:true};
+  var opts={cameraType:front?"front":"back",disableSourceAudio:true,fpsLimit:30};
   if(front&&state.mod.Transform2D&&state.mod.Transform2D.MirrorX!=null)opts.transform=state.mod.Transform2D.MirrorX;
-  await state.session.setSource(state.mod.createMediaStreamSource(state.stream,opts));
+  state.source=state.mod.createMediaStreamSource(state.stream,opts);
+  await state.session.setSource(state.source);
+  if(state.session.setFPSLimit)try{await state.session.setFPSLimit(30);}catch(e){}
   if(state.session.play)await state.session.play();
+  applyRenderCap();
+}
+function applyRenderCap(){
+  if(!state.source||!state.source.setRenderSize||!state.stream)return;
+  var track=state.stream.getVideoTracks()[0];
+  var s=track&&track.getSettings?track.getSettings():{};
+  var w=s.width||720,h=s.height||1280;
+  var long=Math.max(w,h),cap=state.renderCap;
+  if(long<=cap)return;
+  var scale=cap/long;
+  state.source.setRenderSize(Math.max(2,Math.round(w*scale)),Math.max(2,Math.round(h*scale))).catch(function(){});
+}
+/* Adaptive: if frames stay slow, step render cap down (1280->960->720->540). */
+function watchFps(){
+  clearInterval(state.fpsTimer);
+  var frames=0,last=performance.now(),raf=0;
+  function tick(){frames++;raf=requestAnimationFrame(tick);}
+  raf=requestAnimationFrame(tick);
+  state.fpsTimer=setInterval(function(){
+    var now=performance.now(),fps=frames*1000/Math.max(1,now-last);
+    frames=0;last=now;
+    if(document.hidden||state.active<0)return;
+    if(fps<17&&state.renderCap>540){
+      state.renderCap=state.renderCap>960?960:(state.renderCap>720?720:540);
+      applyRenderCap();
+    }
+  },4000);
+  state._fpsRaf=raf;
+}
+async function loadAllGroups(groups){
+  /* Many groups supported: chunked parallel fetch, dedupe by lens id,
+     partial failures do not kill the rest. */
+  var seen={},lenses=[],errors=[];
+  var chunks=[];
+  for(var i=0;i<groups.length;i+=8)chunks.push(groups.slice(i,i+8));
+  for(var c=0;c<chunks.length;c++){
+    var res=await timeout(state.kit.lensRepository.loadLensGroups(chunks[c]),35000,"جلب العدسات");
+    ((res&&res.lenses)||[]).forEach(function(l){
+      var key=l.id||((l.name||"")+"|"+(l.iconUrl||""));
+      if(seen[key])return;seen[key]=1;lenses.push(l);
+    });
+    ((res&&res.errors)||[]).forEach(function(e){errors.push(e);});
+    if(c+1<chunks.length)status("جارٍ جلب عدسات Snap... "+lenses.length);
+  }
+  return{lenses:lenses,errors:errors};
 }
 async function init(cfg){
   if(state.init)return;state.init=true;
+  state.renderCap=deviceCap();
   try{
     status("جارٍ فتح الكاميرا...");
-    await startStream();
+    var streamP=startStream();
     status("جارٍ تحميل مكتبة Snap...");
     var urls=["https://esm.sh/@snap/camera-kit@1.24.1/es2022/camera-kit.bundle.mjs","https://esm.sh/@snap/camera-kit@1.24.1?bundle"],mod=null,err=null;
     for(var i=0;i<urls.length&&!mod;i++){try{mod=await timeout(import(urls[i]),45000,"تحميل مكتبة Snap");}catch(e){err=e;}}
@@ -47,15 +112,17 @@ async function init(cfg){
     status("جارٍ تجهيز عدسات Snap...");
     state.kit=await timeout(mod.bootstrapCameraKit({apiToken:cfg.token}),45000,"تجهيز عدسات Snap");
     status("جارٍ جلب عدسات Snap...");
-    var res=await timeout(state.kit.lensRepository.loadLensGroups(cfg.groups),35000,"جلب العدسات");
-    state.lenses=(res&&res.lenses)||[];
-    if(!state.lenses.length){var ge=res&&res.errors&&res.errors[0];throw ge||new Error("Snap lens group returned no lenses");}
+    var res=await loadAllGroups(cfg.groups||[]);
+    state.lenses=res.lenses;
+    if(!state.lenses.length){throw res.errors[0]||new Error("Snap lens group returned no lenses");}
+    await streamP;
     var canvas=document.getElementById("snap"),rect=document.getElementById("stage").getBoundingClientRect();
     canvas.width=Math.max(2,Math.round(rect.width));canvas.height=Math.max(2,Math.round(rect.height));
     state.session=await timeout(state.kit.createSession({liveRenderTarget:canvas}),25000,"بدء جلسة Snap");
     await timeout(setSource(),20000,"ربط الكاميرا بالعدسات");
-    status("عدسات Snap");
-    post({type:"ready",lenses:state.lenses.map(function(l){return{name:l.name||"Snap",icon:l.iconUrl||(l.preview&&l.preview.imageUrl)||""};})});
+    watchFps();
+    status("عدسات Snap ("+state.lenses.length+")");
+    post({type:"ready",count:state.lenses.length,lenses:state.lenses.map(function(l){return{name:l.name||"Snap",icon:l.iconUrl||(l.preview&&l.preview.imageUrl)||""};})});
   }catch(e){
     state.init=false;
     status("عدسات Snap");
@@ -63,15 +130,29 @@ async function init(cfg){
   }
 }
 async function apply(i){
+  if(state.applying){state.queued=i;return;}
+  state.applying=true;
   try{
-    if(i<0){state.active=-1;if(state.session&&state.session.removeLens)await state.session.removeLens();document.getElementById("snap").style.display="none";post({type:"applied",index:-1});return;}
-    var lens=state.lenses[i];if(!lens)return;
-    status("جارٍ تشغيل العدسة...");
-    await timeout(state.session.applyLens(lens),35000,"تشغيل العدسة");
-    if(state.session.play)await timeout(state.session.play(),15000,"تشغيل العدسة");
-    state.active=i;document.getElementById("snap").style.display="block";status("عدسات Snap");
-    post({type:"applied",index:i});
+    if(i<0){
+      state.active=-1;
+      if(state.session&&state.session.removeLens)await state.session.removeLens();
+      document.getElementById("snap").style.display="none";
+      var v=document.getElementById("video");v.style.display="block";v.play&&v.play().catch(function(){});
+      post({type:"applied",index:-1});
+    }else{
+      var lens=state.lenses[i];if(!lens)return;
+      status("جارٍ تشغيل العدسة...");
+      await timeout(state.session.applyLens(lens),35000,"تشغيل العدسة");
+      if(state.session.play)await timeout(state.session.play(),15000,"تشغيل العدسة");
+      state.active=i;
+      document.getElementById("snap").style.display="block";
+      var v2=document.getElementById("video");v2.style.display="none";v2.pause&&v2.pause();
+      status("عدسات Snap ("+state.lenses.length+")");
+      post({type:"applied",index:i});
+    }
   }catch(e){status("عدسات Snap");post({type:"error",message:String((e&&e.message)||e).slice(0,240)});}
+  state.applying=false;
+  if(state.queued!==-2){var q=state.queued;state.queued=-2;if(q!==state.active)apply(q);}
 }
 function capture(id){
   var src=state.active>=0?document.getElementById("snap"):document.getElementById("video");
@@ -89,19 +170,25 @@ function record(id){
   if(state.rec&&state.rec.state==="recording"){state.rec.stop();return;}
   var stream;
   if(state.active>=0&&document.getElementById("snap").captureStream){
-    stream=document.getElementById("snap").captureStream(30);
+    stream=document.getElementById("snap").captureStream(24);
     state.stream.getAudioTracks().forEach(function(t){try{stream.addTrack(t);}catch(e){}});
   }else stream=state.stream;
   var mime=window.MediaRecorder&&MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":"video/webm";
-  try{state.rec=new MediaRecorder(stream,{mimeType:mime});}catch(e){state.rec=new MediaRecorder(stream);}
+  try{state.rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});}
+  catch(e){try{state.rec=new MediaRecorder(stream,{mimeType:mime});}catch(e2){state.rec=new MediaRecorder(stream);}}
   state.chunks=[];
   state.rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)state.chunks.push(ev.data);};
   state.rec.onstop=async function(){
     var b=new Blob(state.chunks,{type:state.rec.mimeType||"video/webm"}),buf=await b.arrayBuffer();
     post({type:"blob",id:id,kind:"video",mime:b.type,buffer:buf},[buf]);
   };
-  state.rec.start();post({type:"recording",id:id});
+  state.rec.start(500);post({type:"recording",id:id});
 }
+document.addEventListener("visibilitychange",function(){
+  if(!state.session)return;
+  if(document.hidden){if(state.session.pause)state.session.pause().catch(function(){});}
+  else if(state.session.play)state.session.play().catch(function(){});
+});
 addEventListener("message",async function(ev){
   var d=ev.data||{};if(!d.rovexSnapCmd)return;
   if(d.cmd==="init")init(d.cfg||{});
@@ -114,9 +201,11 @@ addEventListener("message",async function(ev){
   else if(d.cmd==="capture")capture(d.id);
   else if(d.cmd==="record")record(d.id);
   else if(d.cmd==="stop"){
+    clearInterval(state.fpsTimer);
+    if(state._fpsRaf)cancelAnimationFrame(state._fpsRaf);
     try{if(state.session)await state.session.destroy();}catch(e){}
     if(state.stream)state.stream.getTracks().forEach(function(t){t.stop();});
-    state.session=null;state.kit=null;state.init=false;state.active=-1;
+    state.session=null;state.kit=null;state.source=null;state.init=false;state.active=-1;state.applying=false;state.queued=-2;
   }
 });
 post({type:"hostReady"});
