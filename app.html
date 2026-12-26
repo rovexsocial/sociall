@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -14,7 +14,7 @@
 <style>
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,sans-serif}
 #msg{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
-.logo{font-size:44px;font-weight:800;letter-spacing:2px}
+.logo{font-size:44px;font-weight:800;letter-spacing:2px;direction:ltr;unicode-bidi:isolate}
 .logo span{color:#e11d2e}
 button{background:#e11d2e;color:#fff;border:0;border-radius:14px;padding:14px 26px;font-size:17px;font-weight:700}
 small{opacity:.75;line-height:1.8;max-width:340px}
@@ -22,12 +22,27 @@ small{opacity:.75;line-height:1.8;max-width:340px}
 </head>
 <body>
 <div id="msg">
-  <div class="logo">R<span>Ø</span>VEX</div>
-  <div id="status">جارٍ فتح RØVEX...</div>
-  <button id="install" hidden>إضافة إلى الشاشة الرئيسية</button>
-  <small id="hint" hidden>على آيفون: كبس زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية» عشان يصير عندك تطبيق RØVEX بأيقونة وملء شاشة.</small>
+  <div class="logo notranslate" dir="ltr" lang="en" translate="no">R<span>Ø</span>VEX</div>
+  <div id="status"></div>
+  <button id="install" hidden></button>
+  <small id="hint" hidden></small>
 </div>
 <script>
+var T={"ar": ["جارٍ فتح RØVEX...", "إضافة إلى الشاشة الرئيسية", "على آيفون: كبس زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية» عشان يصير عندك تطبيق RØVEX بأيقونة وملء شاشة.", "ما قدرنا نفتح التطبيق، تحقق من النت وحدّث الصفحة"], "fr": ["Ouverture de RØVEX...", "Ajouter à l'écran d'accueil", "Sur iPhone : appuyez sur le bouton Partager dans Safari, puis sur « Ajouter à l'écran d'accueil » pour avoir RØVEX en plein écran avec son icône.", "Impossible d'ouvrir l'application, vérifiez votre connexion et actualisez la page"], "en": ["Opening RØVEX...", "Add to Home Screen", "On iPhone: tap the Share button in Safari, then “Add to Home Screen” to get RØVEX full-screen with its icon.", "We couldn't open the app, check your connection and refresh the page"], "es": ["Abriendo RØVEX...", "Añadir a pantalla de inicio", "En iPhone: toca el botón Compartir en Safari y luego «Añadir a pantalla de inicio» para tener RØVEX a pantalla completa con su icono.", "No pudimos abrir la app, comprueba tu conexión y actualiza la página"], "de": ["RØVEX wird geöffnet...", "Zum Home-Bildschirm hinzufügen", "Auf dem iPhone: Tippe in Safari auf Teilen und dann auf „Zum Home-Bildschirm“, um RØVEX im Vollbild mit Symbol zu erhalten.", "Die App konnte nicht geöffnet werden, prüfe deine Verbindung und aktualisiere die Seite"], "tr": ["RØVEX açılıyor...", "Ana Ekrana Ekle", "iPhone'da: Safari'de Paylaş düğmesine, ardından «Ana Ekrana Ekle»ye dokunarak RØVEX'i simgesiyle tam ekran al.", "Uygulama açılamadı, bağlantını kontrol edip sayfayı yenile"], "pt": ["A abrir o RØVEX...", "Adicionar ao ecrã principal", "No iPhone: toca no botão Partilhar no Safari e depois em «Adicionar ao ecrã principal» para teres o RØVEX em ecrã inteiro com o seu ícone.", "Não foi possível abrir a app, verifica a tua ligação e atualiza a página"], "it": ["Apertura di RØVEX...", "Aggiungi alla schermata Home", "Su iPhone: tocca il pulsante Condividi in Safari, poi «Aggiungi alla schermata Home» per avere RØVEX a schermo intero con la sua icona.", "Impossibile aprire l'app, controlla la connessione e aggiorna la pagina"], "nl": ["RØVEX wordt geopend...", "Zet op beginscherm", "Op iPhone: tik in Safari op Deel en daarna op “Zet op beginscherm” om RØVEX schermvullend met pictogram te krijgen.", "We konden de app niet openen, controleer je verbinding en vernieuw de pagina"], "ru": ["Открываем RØVEX...", "На экран Домой", "На iPhone: нажми кнопку «Поделиться» в Safari, затем «На экран Домой», чтобы получить RØVEX на весь экран с иконкой.", "Не удалось открыть приложение, проверь соединение и обнови страницу"], "uk": ["Відкриваємо RØVEX...", "На початковий екран", "На iPhone: натисни кнопку «Поділитися» в Safari, потім «На початковий екран», щоб отримати RØVEX на весь екран з іконкою.", "Не вдалося відкрити застосунок, перевір з'єднання та онови сторінку"], "pl": ["Otwieranie RØVEX...", "Dodaj do ekranu początkowego", "Na iPhonie: stuknij przycisk Udostępnij w Safari, a potem „Dodaj do ekranu początkowego”, aby mieć RØVEX na pełnym ekranie z ikoną.", "Nie udało się otworzyć aplikacji, sprawdź połączenie i odśwież stronę"], "fa": ["در حال باز کردن RØVEX...", "افزودن به صفحه اصلی", "در iPhone: در Safari روی دکمه اشتراک‌گذاری و سپس «افزودن به صفحه اصلی» بزن تا RØVEX را تمام‌صفحه با آیکونش داشته باشی.", "برنامه باز نشد، اتصالت را بررسی کن و صفحه را تازه کن"], "ur": ["RØVEX کھل رہا ہے...", "ہوم اسکرین میں شامل کریں", "iPhone پر: Safari میں شیئر بٹن، پھر «ہوم اسکرین میں شامل کریں» تھپتھپائیں تاکہ RØVEX آئیکن کے ساتھ فل اسکرین ملے۔", "ایپ نہیں کھل سکی، اپنا کنکشن چیک کریں اور صفحہ تازہ کریں"], "hi": ["RØVEX खुल रहा है...", "होम स्क्रीन में जोड़ें", "iPhone पर: Safari में साझा करें बटन, फिर «होम स्क्रीन में जोड़ें» पर टैप करें ताकि RØVEX आइकन के साथ फुल-स्क्रीन मिले।", "ऐप नहीं खुल सका, अपना कनेक्शन जाँचें और पेज ताज़ा करें"], "id": ["Membuka RØVEX...", "Tambah ke Layar Utama", "Di iPhone: ketuk tombol Bagikan di Safari, lalu «Tambah ke Layar Utama» untuk mendapatkan RØVEX layar penuh dengan ikonnya.", "Kami tidak dapat membuka aplikasi, periksa koneksimu dan segarkan halaman"], "ja": ["RØVEXを開いています...", "ホーム画面に追加", "iPhoneでは：Safariの共有ボタンをタップし、「ホーム画面に追加」を選ぶと、アイコン付きでRØVEXを全画面で使えます。", "アプリを開けませんでした。接続を確認してページを更新してください"], "ko": ["RØVEX 여는 중...", "홈 화면에 추가", "iPhone에서: Safari의 공유 버튼을 탭한 뒤 «홈 화면에 추가»를 선택하면 아이콘과 함께 RØVEX를 전체 화면으로 사용할 수 있습니다.", "앱을 열 수 없습니다. 연결을 확인하고 페이지를 새로고침하세요"], "zh": ["正在打开 RØVEX...", "添加到主屏幕", "在 iPhone 上：点按 Safari 中的分享按钮，然后选择“添加到主屏幕”，即可全屏使用带图标的 RØVEX。", "无法打开应用，请检查连接并刷新页面"]};
+var RTL={ar:1,fa:1,ur:1,he:1};
+function pickLang(){
+  try{var s=localStorage.getItem("rovex_lang");if(s&&T[s])return s;
+      var m=localStorage.getItem("rovex_lang_mode");if(m==="manual"&&s&&T[s])return s;}catch(e){}
+  var navs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||"en"];
+  for(var i=0;i<navs.length;i++){var c=String(navs[i]).toLowerCase().split("-")[0];if(T[c])return c;}
+  return "en";
+}
+var LANG=pickLang(),tx=T[LANG]||T.en;
+document.documentElement.lang=LANG;
+document.documentElement.dir=RTL[LANG]?"rtl":"ltr";
+document.getElementById("status").textContent=tx[0];
+document.getElementById("install").textContent=tx[1];
+document.getElementById("hint").textContent=tx[2];
 var APP_URL="https://egasrxbsjvhwkjennmye.supabase.co/storage/v1/object/public/rovex-media/admin/index.html";
 var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
 var isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -42,7 +57,7 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
 fetch(APP_URL,{cache:"no-store"}).then(function(r){return r.text();}).then(function(html){
   document.open();document.write(html);document.close();
 }).catch(function(){
-  document.getElementById("status").textContent="ما قدرنا نفتح التطبيق، تحقق من النت وحدّث الصفحة";
+  document.getElementById("status").textContent=tx[3];
 });
 </script>
 </body>
