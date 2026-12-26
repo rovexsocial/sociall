@@ -98,7 +98,16 @@ ko:{title:"RØVEX — 당신의 디지털 세상, 한곳에서",desc:"RØVEX —
 zh:{title:"RØVEX — 你的数字世界，尽在一处",desc:"RØVEX — 你的数字世界，尽在一处。连接。发现。分享你的时刻。适用于 Android 和 iPhone。",tag:"你的数字世界，尽在一处。",sub:"连接。发现。分享你的时刻。",lead:"RØVEX 是一个将沟通、互动和娱乐融为一体的数字世界。它为你提供一个私密空间，让你与重要的人连接、分享兴趣，并轻松发现新体验。",dlAndroid:"下载 Android 版",discover:"发现 RØVEX",allYouNeed:"让你与自己的世界保持亲近所需的一切：",f:[["聊天：","即时消息与流畅沟通。"],["群组：","在共享空间中聚集你的朋友。"],["通话：","通过语音和视频连接。"],["视频：","观看并分享视频内容。"],["音乐：","发现并享受音乐世界。"],["故事：","分享你的日常时刻。"],["人工智能：","随时为你提供帮助的智能助手。"],["隐私：","控制你的账户设置、可见性和活动。"]],startJourney:"开始你的 RØVEX 之旅",noComplex:"无需复杂步骤。",onAndroid:"在 Android 上：",a1:"1. 点按下载 Android 版。",a2:"2. 等待应用文件下载完成。",a3:"3. 打开文件并开始安装。",a4:"4. 打开 RØVEX，创建账户或登录。",openIphone:"在 iPhone 上打开",yourLang:"懂你语言的体验",yourLangBody:"RØVEX 旨在让每个人都能使用，支持多种语言，并提供适应你需求的体验。",yourLangBody2:"简洁的界面、现代的设计和流畅的导航让一切更接近你。",onIphone:"在 iPhone 上：",i1:"1. 使用 Safari 打开 RØVEX 页面。",i2:"2. 点按在 iPhone 上打开按钮。",i3:"3. 使用 Safari 中的分享选项。",i4:"4. 选择添加到主屏幕。",i5:"5. 点按添加，即可直接从屏幕打开 RØVEX。",moreThan:"RØVEX — 不止是一款应用",footBody:"一个将沟通、技术与创意融为一体体验的空间。",footSlogan:"你的世界。你的连接。你的方式。",available:"适用于 Android 和 iPhone。"}
 };
 function pickLang(){
-  try{var saved=localStorage.getItem("rovex_site_lang");if(saved&&T[saved])return saved;}catch(e){}
+  try{
+    var appLang=localStorage.getItem("rovex_lang");
+    if(localStorage.getItem("rovex_lang_mode")==="manual"&&appLang&&T[appLang])return appLang;
+    var saved=localStorage.getItem("rovex_site_lang");
+    if(localStorage.getItem("rovex_site_lang_manual")==="1"&&saved&&T[saved]){
+      localStorage.setItem("rovex_lang",saved);
+      localStorage.setItem("rovex_lang_mode","manual");
+      return saved;
+    }
+  }catch(e){}
   var navs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||"en"];
   for(var i=0;i<navs.length;i++){var c=String(navs[i]).toLowerCase().split("-")[0];if(T[c])return c;}
   return "en";
@@ -118,10 +127,10 @@ function applyLang(lang){
 (function(){
   var sel=document.getElementById("langSel");
   LANGS.forEach(function(l){var o=document.createElement("option");o.value=l[0];o.textContent=l[1];sel.appendChild(o);});
-  sel.addEventListener("change",function(){try{localStorage.setItem("rovex_site_lang",sel.value);localStorage.setItem("rovex_site_lang_manual","1");}catch(e){}applyLang(sel.value);});
+  sel.addEventListener("change",function(){try{localStorage.setItem("rovex_site_lang",sel.value);localStorage.setItem("rovex_site_lang_manual","1");localStorage.setItem("rovex_lang",sel.value);localStorage.setItem("rovex_lang_mode","manual");}catch(e){}applyLang(sel.value);});
   applyLang(pickLang());
   window.addEventListener("languagechange",function(){
-    try{if(!localStorage.getItem("rovex_site_lang_manual"))applyLang(pickLang());}catch(e){}
+    try{if(localStorage.getItem("rovex_lang_mode")!=="manual"&&!localStorage.getItem("rovex_site_lang_manual"))applyLang(pickLang());}catch(e){}
   });
 })();
 </script>
