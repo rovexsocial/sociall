@@ -11,11 +11,13 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #stage{position:fixed;inset:0;background:#000}
 video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 canvas{display:none}
+#pro{z-index:1}
+#snap{z-index:2}
 #status{position:absolute;top:14px;inset-inline-start:14px;z-index:3;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:7px 13px;font:700 13px system-ui}
 </style>
 </head>
 <body>
-<div id="stage"><video id="video" autoplay playsinline muted></video><canvas id="snap"></canvas><div id="status">جارٍ تحميل عدسات Snap...</div></div>
+<div id="stage"><video id="video" autoplay playsinline muted></video><canvas id="pro"></canvas><canvas id="snap"></canvas><div id="status">جارٍ تحميل عدسات Snap...</div></div>
 <script>
 "use strict";
 /* Performance: capped capture/render resolution, 30fps limit, no double
@@ -31,6 +33,49 @@ function deviceCap(){
   if(mem<=4||cores<=4)return 960;
   return 1280;
 }
+/* Pro camera when no lens is on: raw stream drawn on a GPU canvas
+   with warm grading + light skin glow, front mirrored, ~30fps and
+   capped by device strength. Lens output stays untouched live. */
+var PRO_WARM="brightness(1.08) contrast(1.06) saturate(1.12) sepia(0.08)";
+function proDraw(ctx,src,w,h,mirror){
+  var blur=Math.max(2,Math.round(Math.max(w,h)/320));
+  ctx.save();
+  if(mirror){ctx.translate(w,0);ctx.scale(-1,1);}
+  try{ctx.filter=PRO_WARM;}catch(e){}
+  ctx.drawImage(src,0,0,w,h);
+  ctx.globalAlpha=0.22;
+  try{ctx.filter="blur("+blur+"px) brightness(1.1)";}catch(e){}
+  ctx.drawImage(src,0,0,w,h);
+  ctx.restore();
+  try{ctx.filter="none";}catch(e){}
+  ctx.globalAlpha=1;
+}
+function proStop(){
+  if(state._proRaf)cancelAnimationFrame(state._proRaf);
+  state._proRaf=0;
+  var cv=document.getElementById("pro");if(cv)cv.style.display="none";
+}
+function proStart(){
+  proStop();
+  var vid=document.getElementById("video"),cv=document.getElementById("pro");
+  if(!vid||!cv||state.active>=0)return;
+  cv.style.display="block";
+  vid.style.visibility="hidden";
+  var ctx=cv.getContext("2d"),last=0;
+  var tick=function(now){
+    state._proRaf=requestAnimationFrame(tick);
+    if(now-last<33)return;
+    last=now;
+    if(state.active>=0||!vid.videoWidth||vid.paused||vid.ended||document.hidden)return;
+    var cap=state.renderCap||960,long=Math.max(vid.videoWidth,vid.videoHeight);
+    var scale=long>cap?cap/long:1;
+    var w=Math.max(2,Math.round(vid.videoWidth*scale));
+    var h=Math.max(2,Math.round(vid.videoHeight*scale));
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+    proDraw(ctx,vid,w,h,state.facing!=="environment");
+  };
+  state._proRaf=requestAnimationFrame(tick);
+}
 async function startStream(){
   if(state.stream)state.stream.getTracks().forEach(function(t){t.stop();});
   var cap=state.renderCap;
@@ -44,7 +89,8 @@ async function startStream(){
     catch(e2){state.stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
   }
   var v=document.getElementById("video");v.srcObject=state.stream;
-  if(state.active>=0){v.style.display="none";}else{v.style.display="block";v.play&&v.play().catch(function(){});}
+  if(state.active>=0){v.style.display="none";proStop();}
+  else{v.style.display="block";v.play&&v.play().catch(function(){});proStart();}
 }
 async function setSource(){
   if(!state.session||!state.mod||!state.stream)return;
@@ -140,7 +186,7 @@ async function apply(i){
       state.active=-1;
       if(state.session&&state.session.removeLens)await state.session.removeLens();
       document.getElementById("snap").style.display="none";
-      var v=document.getElementById("video");v.style.display="block";v.play&&v.play().catch(function(){});
+      var v=document.getElementById("video");v.style.display="block";v.play&&v.play().catch(function(){});proStart();
       post({type:"applied",index:-1});
     }else{
       var lens=state.lenses[i];if(!lens)return;
@@ -148,8 +194,8 @@ async function apply(i){
       await timeout(state.session.applyLens(lens),35000,"تشغيل العدسة");
       if(state.session.play)await timeout(state.session.play(),15000,"تشغيل العدسة");
       state.active=i;
-      document.getElementById("snap").style.display="block";
-      var v2=document.getElementById("video");v2.style.display="none";v2.pause&&v2.pause();
+      document.getElementById("snap").style.display="block";proStop();
+      var v2=document.getElementById("video");v2.style.display="none";v2.style.visibility="";v2.pause&&v2.pause();
       status("عدسات Snap ("+state.lenses.length+")");
       post({type:"applied",index:i});
     }
@@ -162,12 +208,11 @@ function capture(id){
   var w=src.videoWidth||src.width,h=src.videoHeight||src.height;
   if(!w||!h){post({type:"error",id:id,message:"الكاميرا غير جاهزة"});return;}
   var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");
-  if(state.active<0&&state.facing!=="environment"){x.translate(w,0);x.scale(-1,1);}
-  x.drawImage(src,0,0,w,h);
+  proDraw(x,src,w,h,state.active<0&&state.facing!=="environment");
   c.toBlob(async function(b){
     if(!b){post({type:"error",id:id,message:"تعذّر التقاط الصورة"});return;}
     var buf=await b.arrayBuffer();post({type:"blob",id:id,kind:"image",mime:b.type,buffer:buf},[buf]);
-  },"image/jpeg",0.9);
+  },"image/jpeg",0.95);
 }
 function record(id){
   if(state.rec&&state.rec.state==="recording"){state.rec.stop();return;}
@@ -175,7 +220,13 @@ function record(id){
   if(state.active>=0&&document.getElementById("snap").captureStream){
     stream=document.getElementById("snap").captureStream(24);
     state.stream.getAudioTracks().forEach(function(t){try{stream.addTrack(t);}catch(e){}});
-  }else stream=state.stream;
+  }else{
+    var proCv=document.getElementById("pro");
+    if(proCv&&proCv.width&&proCv.captureStream){
+      stream=proCv.captureStream(24);
+      state.stream.getAudioTracks().forEach(function(t){try{stream.addTrack(t);}catch(e){}});
+    }else stream=state.stream;
+  }
   var mime=window.MediaRecorder&&MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":"video/webm";
   try{state.rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});}
   catch(e){try{state.rec=new MediaRecorder(stream,{mimeType:mime});}catch(e2){state.rec=new MediaRecorder(stream);}}
@@ -204,6 +255,7 @@ addEventListener("message",async function(ev){
   else if(d.cmd==="capture")capture(d.id);
   else if(d.cmd==="record")record(d.id);
   else if(d.cmd==="stop"){
+    proStop();
     clearInterval(state.fpsTimer);
     if(state._fpsRaf)cancelAnimationFrame(state._fpsRaf);
     try{if(state.session)await state.session.destroy();}catch(e){}
