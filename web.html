@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RØVEX</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RØVEX">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+main{max-width:440px;margin:0 auto;padding:44px 22px 40px;text-align:center}
+img.icon{width:96px;height:96px;border-radius:24px}
+.logo{font-size:40px;font-weight:800;letter-spacing:2px;margin:14px 0 4px;direction:ltr}
+.logo span{color:#e11d2e}
+h1{font-size:21px;line-height:1.45;margin:10px 0 8px}
+p.sub{opacity:.78;line-height:1.7;margin:0 0 26px}
+a.open{display:block;width:100%;padding:16px;border-radius:16px;font-size:18px;font-weight:800;text-decoration:none;border:0;cursor:pointer}
+a.open{background:#e11d2e;color:#fff}
+small{display:block;opacity:.65;line-height:1.7;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<img class="icon" src="icon-512.png" alt="RØVEX">
+<div class="logo" dir="ltr" lang="en">R<span>Ø</span>VEX</div>
+<h1 id="h"></h1><p class="sub" id="sub"></p>
+<a class="open" id="open" href="app.html"></a>
+<small id="note"></small>
+</main>
+<script>
+var T={"ar": ["RØVEX على جوالك، بلا تنزيل", "سجّل دخول بحسابك نفسه واستعمل RØVEX كاملًا من المتصفح.", "افتح RØVEX", "بعد الإضافة بيفتح ملء الشاشة بأيقونة RØVEX متل أي تطبيق."], "fr": ["RØVEX sur ton téléphone, sans téléchargement", "Connecte-toi avec ton compte et utilise RØVEX entièrement depuis le navigateur.", "Ouvrir RØVEX", "Après l'ajout, il s'ouvre en plein écran avec l'icône RØVEX, comme une vraie application."], "en": ["RØVEX on your phone, no download", "Sign in with your same account and use RØVEX fully from the browser.", "Open RØVEX", "After adding, it opens full-screen with the RØVEX icon like a normal app."], "es": ["RØVEX en tu teléfono, sin descargar", "Inicia sesión con tu misma cuenta y usa RØVEX completo desde el navegador.", "Abrir RØVEX", "Al añadirlo, se abre a pantalla completa con el icono de RØVEX como una app normal."], "de": ["RØVEX auf deinem Handy, ohne Download", "Melde dich mit deinem Konto an und nutze RØVEX vollständig im Browser.", "RØVEX öffnen", "Danach öffnet es sich im Vollbild mit dem RØVEX-Symbol wie eine normale App."], "tr": ["Telefonunda RØVEX, indirmeden", "Aynı hesabınla giriş yap ve RØVEX'i tarayıcıdan tam kullan.", "RØVEX'i aç", "Ekledikten sonra RØVEX simgesiyle tam ekran, normal bir uygulama gibi açılır."], "pt": ["RØVEX no teu telemóvel, sem descarregar", "Entra com a tua conta e usa o RØVEX completo no navegador.", "Abrir RØVEX", "Depois de adicionar, abre em ecrã inteiro com o ícone RØVEX como uma app normal."], "it": ["RØVEX sul tuo telefono, senza scaricare", "Accedi con il tuo account e usa RØVEX completo dal browser.", "Apri RØVEX", "Dopo l'aggiunta si apre a schermo intero con l'icona RØVEX come una normale app."], "nl": ["RØVEX op je telefoon, zonder download", "Log in met je eigen account en gebruik RØVEX volledig in de browser.", "RØVEX openen", "Daarna opent het schermvullend met het RØVEX-pictogram, als een normale app."], "ru": ["RØVEX на телефоне, без загрузки", "Войди в свой аккаунт и пользуйся RØVEX полностью из браузера.", "Открыть RØVEX", "После добавления открывается на весь экран с иконкой RØVEX, как обычное приложение."], "uk": ["RØVEX на телефоні, без завантаження", "Увійди у свій акаунт і користуйся RØVEX повністю з браузера.", "Відкрити RØVEX", "Після додавання відкривається на весь екран з іконкою RØVEX, як звичайний застосунок."], "pl": ["RØVEX na telefonie, bez pobierania", "Zaloguj się na swoje konto i używaj RØVEX w pełni z przeglądarki.", "Otwórz RØVEX", "Po dodaniu otwiera się na pełnym ekranie z ikoną RØVEX jak zwykła aplikacja."], "fa": ["RØVEX روی گوشی تو، بدون دانلود", "با همان حسابت وارد شو و RØVEX را کامل از مرورگر استفاده کن.", "باز کردن RØVEX", "بعد از افزودن، تمام‌صفحه با آیکون RØVEX مثل یک برنامه معمولی باز می‌شود."], "ur": ["آپ کے فون پر RØVEX، بغیر ڈاؤن لوڈ", "اپنے اسی اکاؤنٹ سے لاگ ان کریں اور براؤزر سے RØVEX مکمل استعمال کریں۔", "RØVEX کھولیں", "شامل کرنے کے بعد یہ RØVEX آئیکن کے ساتھ فل اسکرین عام ایپ کی طرح کھلتا ہے۔"], "hi": ["आपके फ़ोन पर RØVEX, बिना डाउनलोड", "अपने उसी खाते से लॉग इन करें और ब्राउज़र से RØVEX पूरा इस्तेमाल करें।", "RØVEX खोलें", "जोड़ने के बाद यह RØVEX आइकन के साथ फुल-स्क्रीन सामान्य ऐप की तरह खुलता है।"], "id": ["RØVEX di ponselmu, tanpa unduhan", "Masuk dengan akunmu yang sama dan gunakan RØVEX sepenuhnya dari browser.", "Buka RØVEX", "Setelah ditambah, terbuka layar penuh dengan ikon RØVEX seperti aplikasi biasa."], "ja": ["ダウンロードなしでスマホにRØVEX", "同じアカウントでログインして、ブラウザからRØVEXをフルに使えます。", "RØVEXを開く", "追加後はRØVEXアイコン付きで全画面、通常のアプリのように開きます。"], "ko": ["다운로드 없이 휴대폰에 RØVEX", "같은 계정으로 로그인해 브라우저에서 RØVEX를 온전히 사용하세요.", "RØVEX 열기", "추가하면 RØVEX 아이콘과 함께 전체 화면으로 일반 앱처럼 열립니다."], "zh": ["手机上的 RØVEX，无需下载", "用你的同一账号登录，在浏览器里完整使用 RØVEX。", "打开 RØVEX", "添加后会带 RØVEX 图标全屏打开，就像普通应用一样。"]};
+var RTL={ar:1,fa:1,ur:1};
+function pickLang(){try{var s=localStorage.getItem("rovex_lang");if(localStorage.getItem("rovex_lang_mode")==="manual"&&s&&T[s])return s;var v=localStorage.getItem("rovex_site_lang");if(localStorage.getItem("rovex_site_lang_manual")==="1"&&v&&T[v])return v;}catch(e){}
+var n=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||"en"];
+for(var i=0;i<n.length;i++){var c=String(n[i]).toLowerCase().split("-")[0];if(T[c])return c;}return "en";}
+var L=pickLang(),t=T[L]||T.en;
+document.documentElement.lang=L;document.documentElement.dir=RTL[L]?"rtl":"ltr";
+document.getElementById("h").textContent=t[0];
+document.getElementById("sub").textContent=t[1];
+document.getElementById("open").textContent=t[2];
+document.getElementById("note").textContent=t[3];
+var standalone=window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches||window.navigator.standalone===true;
+if(standalone){location.replace("app.html");}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+</script>
+</body>
+</html>
