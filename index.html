@@ -26,6 +26,10 @@ body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,"Se
 .foot{text-align:center;opacity:.65;margin-top:40px;font-size:15px;line-height:2}
 .langbar{text-align:center;margin-bottom:22px}
 .langbar select{background:#111;color:#fff;border:1px solid #333;border-radius:999px;padding:9px 16px;font-size:15px;font-weight:700}
+.notice{display:none;background:#2a0d10;border:2px solid #e11d2e;border-radius:20px;padding:18px 20px;margin:22px 0 4px;line-height:1.9;font-size:17px;font-weight:700;text-align:center}
+.notice a,.notice button{display:block;width:100%;margin-top:12px;padding:15px;border:0;border-radius:14px;background:#e11d2e;color:#fff;font-size:18px;font-weight:900;text-decoration:none;cursor:pointer;font-family:inherit}
+.notice button{background:#fff;color:#000}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -36,8 +40,9 @@ body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,"Se
   <div class="sub" data-i="sub"></div>
   <p class="lead" data-i="lead"></p>
 
-  <a class="btn android" href="https://egasrxbsjvhwkjennmye.supabase.co/storage/v1/object/public/rovex-media/admin/rovex.apk" data-i="dlAndroid"></a>
-  <div class="card">
+  <div class="notice" id="inAppNotice"><span data-i="inApp"></span><a id="openBrowser" href="https://rovexsocial.github.io/sociall/" data-i="openBrowser"></a><button type="button" id="copyLink" data-i="copyLink"></button></div>
+  <a class="btn android" id="btnAndroid" download="rovex.apk" type="application/vnd.android.package-archive" href="https://egasrxbsjvhwkjennmye.supabase.co/storage/v1/object/public/rovex-media/admin/rovex.apk" data-i="dlAndroid"></a>
+  <div class="card" id="cardAndroid">
     <h2 data-i="discover"></h2>
     <span data-i="allYouNeed"></span>
     <ul id="features"></ul>
@@ -47,11 +52,12 @@ body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,"Se
     <span data-i="a1"></span><br>
     <span data-i="a2"></span><br>
     <span data-i="a3"></span><br>
-    <span data-i="a4"></span>
+    <span data-i="a4"></span><br>
+    <span data-i="help"></span>
   </div>
 
-  <a class="btn iphone" href="app.html" data-i="openIphone"></a>
-  <div class="card">
+  <a class="btn iphone" id="btnIphone" href="app.html" data-i="openIphone"></a>
+  <div class="card" id="cardIphone">
     <h2 data-i="yourLang"></h2>
     <span data-i="yourLangBody"></span><br>
     <span data-i="yourLangBody2"></span>
@@ -97,6 +103,47 @@ ja:{title:"RØVEX — あなたのデジタル世界を、ひとつの場所に"
 ko:{title:"RØVEX — 당신의 디지털 세상, 한곳에서",desc:"RØVEX — 당신의 디지털 세상, 한곳에서. 연결하세요. 발견하세요. 순간을 공유하세요. Android와 iPhone에서 이용 가능.",tag:"당신의 디지털 세상, 한곳에서.",sub:"연결하세요. 발견하세요. 순간을 공유하세요.",lead:"RØVEX는 소통, 상호작용, 엔터테인먼트를 하나의 완전한 경험으로 모은 디지털 세상입니다. 소중한 사람들과 연결되고, 관심사를 공유하고, 복잡함 없이 새로운 경험을 발견할 수 있는 개인 공간을 제공합니다.",dlAndroid:"Android용 다운로드",discover:"RØVEX 발견하기",allYouNeed:"당신의 세상과 가깝게 지내기 위해 필요한 모든 것:",f:[["채팅:","즉시 메시지와 원활한 소통."],["그룹:","친구들을 공유 공간에 모으세요."],["통화:","음성과 영상으로 연결하세요."],["동영상:","동영상 콘텐츠를 보고 공유하세요."],["음악:","음악의 세상을 발견하고 즐기세요."],["스토리:","일상의 순간을 공유하세요."],["개인정보:","계정 설정, 공개 범위, 활동을 관리하세요."]],startJourney:"RØVEX와 함께 여정을 시작하세요",noComplex:"복잡한 단계가 필요 없습니다.",onAndroid:"Android에서:",a1:"1. Android용 다운로드를 탭하세요.",a2:"2. 앱 파일 다운로드가 끝날 때까지 기다리세요.",a3:"3. 파일을 열고 설치를 시작하세요.",a4:"4. RØVEX를 열고 계정을 만들거나 로그인하세요.",openIphone:"iPhone에서 열기",yourLang:"당신의 언어를 말하는 경험",yourLangBody:"RØVEX는 많은 언어 지원과 당신의 필요에 맞게 조정되는 경험으로 누구에게나 열려 있도록 설계되었습니다.",yourLangBody2:"간단한 인터페이스, 현대적인 디자인, 원활한 탐색이 모든 것을 가깝게 만듭니다.",onIphone:"iPhone에서:",i1:"1. Safari로 RØVEX 페이지를 여세요.",i2:"2. iPhone에서 열기 버튼을 탭하세요.",i3:"3. Safari의 공유 옵션을 사용하세요.",i4:"4. 홈 화면에 추가를 선택하세요.",i5:"5. 추가를 탭해 화면에서 바로 RØVEX를 여세요.",moreThan:"RØVEX — 앱 그 이상",footBody:"소통, 기술, 창의성을 하나의 경험으로 모은 공간.",footSlogan:"당신의 세상. 당신의 연결. 당신의 방식.",available:"Android와 iPhone에서 이용 가능."},
 zh:{title:"RØVEX — 你的数字世界，尽在一处",desc:"RØVEX — 你的数字世界，尽在一处。连接。发现。分享你的时刻。适用于 Android 和 iPhone。",tag:"你的数字世界，尽在一处。",sub:"连接。发现。分享你的时刻。",lead:"RØVEX 是一个将沟通、互动和娱乐融为一体的数字世界。它为你提供一个私密空间，让你与重要的人连接、分享兴趣，并轻松发现新体验。",dlAndroid:"下载 Android 版",discover:"发现 RØVEX",allYouNeed:"让你与自己的世界保持亲近所需的一切：",f:[["聊天：","即时消息与流畅沟通。"],["群组：","在共享空间中聚集你的朋友。"],["通话：","通过语音和视频连接。"],["视频：","观看并分享视频内容。"],["音乐：","发现并享受音乐世界。"],["故事：","分享你的日常时刻。"],["隐私：","控制你的账户设置、可见性和活动。"]],startJourney:"开始你的 RØVEX 之旅",noComplex:"无需复杂步骤。",onAndroid:"在 Android 上：",a1:"1. 点按下载 Android 版。",a2:"2. 等待应用文件下载完成。",a3:"3. 打开文件并开始安装。",a4:"4. 打开 RØVEX，创建账户或登录。",openIphone:"在 iPhone 上打开",yourLang:"懂你语言的体验",yourLangBody:"RØVEX 旨在让每个人都能使用，支持多种语言，并提供适应你需求的体验。",yourLangBody2:"简洁的界面、现代的设计和流畅的导航让一切更接近你。",onIphone:"在 iPhone 上：",i1:"1. 使用 Safari 打开 RØVEX 页面。",i2:"2. 点按在 iPhone 上打开按钮。",i3:"3. 使用 Safari 中的分享选项。",i4:"4. 选择添加到主屏幕。",i5:"5. 点按添加，即可直接从屏幕打开 RØVEX。",moreThan:"RØVEX — 不止是一款应用",footBody:"一个将沟通、技术与创意融为一体体验的空间。",footSlogan:"你的世界。你的连接。你的方式。",available:"适用于 Android 和 iPhone。"}
 };
+
+var HELP={
+ar:{inApp:"أنت داخل تطبيق آخر، والتثبيت قد لا يعمل من هنا. افتح هذه الصفحة في متصفح هاتفك أولًا.",openBrowser:"فتح في المتصفح",copyLink:"نسخ الرابط",copied:"تم نسخ الرابط",help:"إذا ظهر «تعذّر فتح الملف»: افتح تنزيلات Chrome واضغط rovex.apk من هناك، واسمح بالتثبيت من Chrome أو الملفات إذا طلب الهاتف ذلك."},
+fr:{inApp:"Vous êtes dans une autre application et l'installation peut ne pas fonctionner ici. Ouvrez d'abord cette page dans le navigateur de votre téléphone.",openBrowser:"Ouvrir dans le navigateur",copyLink:"Copier le lien",copied:"Lien copié",help:"Si « Impossible d'ouvrir le fichier » s'affiche : ouvrez les téléchargements de Chrome, touchez rovex.apk depuis là, et autorisez l'installation depuis Chrome ou Fichiers si le téléphone le demande."},
+en:{inApp:"You are inside another app and installing may not work from here. Open this page in your phone browser first.",openBrowser:"Open in browser",copyLink:"Copy link",copied:"Link copied",help:"If “Can't open file” appears: open Chrome Downloads, tap rovex.apk there, and allow installing from Chrome or Files if your phone asks."},
+es:{inApp:"Estás dentro de otra aplicación y la instalación puede no funcionar desde aquí. Abre primero esta página en el navegador de tu teléfono.",openBrowser:"Abrir en el navegador",copyLink:"Copiar enlace",copied:"Enlace copiado",help:"Si aparece «No se puede abrir el archivo»: abre las descargas de Chrome, toca rovex.apk desde allí y permite instalar desde Chrome o Archivos si el teléfono lo pide."},
+de:{inApp:"Du bist in einer anderen App und die Installation funktioniert hier möglicherweise nicht. Öffne diese Seite zuerst im Browser deines Telefons.",openBrowser:"Im Browser öffnen",copyLink:"Link kopieren",copied:"Link kopiert",help:"Wenn „Datei kann nicht geöffnet werden“ erscheint: Öffne die Chrome-Downloads, tippe dort auf rovex.apk und erlaube die Installation über Chrome oder Dateien, falls dein Telefon fragt."},
+tr:{inApp:"Başka bir uygulamanın içindesin ve kurulum buradan çalışmayabilir. Önce bu sayfayı telefonunun tarayıcısında aç.",openBrowser:"Tarayıcıda aç",copyLink:"Bağlantıyı kopyala",copied:"Bağlantı kopyalandı",help:"“Dosya açılamıyor” görünürse: Chrome İndirilenler'i aç, rovex.apk'ya oradan dokun ve telefon sorarsa Chrome veya Dosyalar'dan kuruluma izin ver."},
+pt:{inApp:"Estás dentro de outra aplicação e a instalação pode não funcionar aqui. Abre primeiro esta página no navegador do teu telemóvel.",openBrowser:"Abrir no navegador",copyLink:"Copiar ligação",copied:"Ligação copiada",help:"Se aparecer «Não é possível abrir o ficheiro»: abre as transferências do Chrome, toca em rovex.apk a partir daí e permite a instalação a partir do Chrome ou Ficheiros se o telemóvel pedir."},
+it:{inApp:"Sei dentro un'altra app e l'installazione potrebbe non funzionare da qui. Apri prima questa pagina nel browser del telefono.",openBrowser:"Apri nel browser",copyLink:"Copia link",copied:"Link copiato",help:"Se appare «Impossibile aprire il file»: apri i Download di Chrome, tocca rovex.apk da lì e consenti l'installazione da Chrome o File se il telefono lo chiede."},
+nl:{inApp:"Je zit in een andere app en installeren werkt hier misschien niet. Open deze pagina eerst in de browser van je telefoon.",openBrowser:"Openen in browser",copyLink:"Link kopiëren",copied:"Link gekopieerd",help:"Als 'Kan bestand niet openen' verschijnt: open Chrome-downloads, tik daar op rovex.apk en sta installeren via Chrome of Bestanden toe als je telefoon dat vraagt."},
+ru:{inApp:"Ты внутри другого приложения, и установка отсюда может не работать. Сначала открой эту страницу в браузере телефона.",openBrowser:"Открыть в браузере",copyLink:"Скопировать ссылку",copied:"Ссылка скопирована",help:"Если появляется «Не удалось открыть файл»: открой загрузки Chrome, нажми rovex.apk оттуда и разреши установку из Chrome или Файлов, если телефон попросит."},
+uk:{inApp:"Ти всередині іншого застосунку, і встановлення звідси може не працювати. Спочатку відкрий цю сторінку в браузері телефона.",openBrowser:"Відкрити в браузері",copyLink:"Скопіювати посилання",copied:"Посилання скопійовано",help:"Якщо з'являється «Не вдалося відкрити файл»: відкрий завантаження Chrome, натисни rovex.apk звідти й дозволь встановлення з Chrome або Файлів, якщо телефон попросить."},
+pl:{inApp:"Jesteś w innej aplikacji i instalacja może tu nie działać. Najpierw otwórz tę stronę w przeglądarce telefonu.",openBrowser:"Otwórz w przeglądarce",copyLink:"Kopiuj link",copied:"Skopiowano link",help:"Jeśli pojawi się „Nie można otworzyć pliku”: otwórz Pobrane w Chrome, stuknij tam rovex.apk i zezwól na instalację z Chrome lub Plików, jeśli telefon o to poprosi."},
+fa:{inApp:"داخل برنامه دیگری هستی و نصب از اینجا ممکن است کار نکند. اول این صفحه را در مرورگر گوشی‌ات باز کن.",openBrowser:"باز کردن در مرورگر",copyLink:"کپی پیوند",copied:"پیوند کپی شد",help:"اگر «باز کردن فایل ممکن نیست» آمد: دانلودهای Chrome را باز کن، از آنجا روی rovex.apk بزن و اگر گوشی خواست، نصب از Chrome یا فایل‌ها را اجازه بده."},
+ur:{inApp:"آپ کسی اور ایپ کے اندر ہیں اور یہاں سے تنصیب شاید کام نہ کرے۔ پہلے یہ صفحہ اپنے فون کے براؤزر میں کھولیں۔",openBrowser:"براؤزر میں کھولیں",copyLink:"لنک کاپی کریں",copied:"لنک کاپی ہو گیا",help:"اگر «فائل نہیں کھل سکتی» آئے: Chrome ڈاؤن لوڈز کھولیں، وہاں سے rovex.apk دبائیں، اور اگر فون پوچھے تو Chrome یا فائلز سے تنصیب کی اجازت دیں۔"},
+hi:{inApp:"आप किसी दूसरे ऐप के अंदर हैं और यहाँ से इंस्टॉल काम नहीं कर सकता। पहले यह पेज अपने फोन के ब्राउज़र में खोलें।",openBrowser:"ब्राउज़र में खोलें",copyLink:"लिंक कॉपी करें",copied:"लिंक कॉपी हो गया",help:"यदि «फ़ाइल नहीं खुल सकती» आए: Chrome डाउनलोड खोलें, वहाँ से rovex.apk दबाएँ, और फोन पूछे तो Chrome या फ़ाइल्स से इंस्टॉल की अनुमति दें।"},
+id:{inApp:"Kamu berada di dalam aplikasi lain dan instalasi mungkin tidak bekerja dari sini. Buka halaman ini di browser ponselmu terlebih dahulu.",openBrowser:"Buka di browser",copyLink:"Salin tautan",copied:"Tautan disalin",help:"Jika muncul “Tidak dapat membuka berkas”: buka Unduhan Chrome, ketuk rovex.apk dari sana, dan izinkan instalasi dari Chrome atau Berkas jika ponsel memintanya."},
+ja:{inApp:"別のアプリの中にいるため、ここからインストールできない場合があります。まずこのページを電話のブラウザで開いてください。",openBrowser:"ブラウザで開く",copyLink:"リンクをコピー",copied:"リンクをコピーしました",help:"「ファイルを開けません」と表示されたら、Chromeのダウンロードを開き、そこからrovex.apkをタップし、電話が求めたらChromeまたはファイルからのインストールを許可してください。"},
+ko:{inApp:"다른 앱 안에 있어 여기서 설치가 작동하지 않을 수 있습니다. 먼저 이 페이지를 휴대폰 브라우저에서 여세요.",openBrowser:"브라우저에서 열기",copyLink:"링크 복사",copied:"링크가 복사되었습니다",help:"“파일을 열 수 없음”이 나타나면 Chrome 다운로드에서 rovex.apk를 탭하고, 휴대폰이 묻는다면 Chrome 또는 파일에서 설치를 허용하세요."},
+zh:{inApp:"你正在另一个应用内，从这里安装可能无法进行。请先在手机浏览器中打开此页面。",openBrowser:"在浏览器中打开",copyLink:"复制链接",copied:"链接已复制",help:"如果出现“无法打开文件”：打开 Chrome 下载记录，从那里点按 rovex.apk，如手机询问，请允许从 Chrome 或文件安装。"}
+};
+function platform(){
+  var ua=navigator.userAgent||"";
+  var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var android=/Android/i.test(ua);
+  var inApp=/FBAN|FBAV|Instagram|TikTok|musical_ly|Bytedance|Snapchat|Twitter|Line\/|MicroMessenger|; wv\)/i.test(ua);
+  return {ios:ios,android:android,inApp:inApp};
+}
+function applyDevice(){
+  var d=platform();
+  var ba=document.getElementById("btnAndroid"),ca=document.getElementById("cardAndroid");
+  var bi=document.getElementById("btnIphone"),ci=document.getElementById("cardIphone");
+  if(d.ios){ba.classList.add("hidden");ca.classList.add("hidden");}
+  else if(d.android){bi.classList.add("hidden");ci.classList.add("hidden");}
+  if(d.inApp){
+    document.getElementById("inAppNotice").style.display="block";
+    var ob=document.getElementById("openBrowser");
+    if(d.android)ob.href="intent://rovexsocial.github.io/sociall/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Frovexsocial.github.io%2Fsociall%2F;end";
+  }
+}
 function pickLang(){
   try{
     var appLang=localStorage.getItem("rovex_lang");
@@ -114,7 +161,7 @@ function pickLang(){
 }
 function applyLang(lang){
   if(!T[lang])lang="en";
-  var t=T[lang];
+  var t=Object.assign({},T[lang],HELP[lang]||HELP.en);
   document.documentElement.lang=lang;
   document.documentElement.dir=RTL[lang]?"rtl":"ltr";
   document.title=t.title;
@@ -129,6 +176,13 @@ function applyLang(lang){
   LANGS.forEach(function(l){var o=document.createElement("option");o.value=l[0];o.textContent=l[1];sel.appendChild(o);});
   sel.addEventListener("change",function(){try{localStorage.setItem("rovex_site_lang",sel.value);localStorage.setItem("rovex_site_lang_manual","1");localStorage.setItem("rovex_lang",sel.value);localStorage.setItem("rovex_lang_mode","manual");}catch(e){}applyLang(sel.value);});
   applyLang(pickLang());
+  applyDevice();
+  document.getElementById("copyLink").addEventListener("click",function(){
+    var btn=this,url="https://rovexsocial.github.io/sociall/";
+    function done(){var l=document.documentElement.lang;btn.textContent=(HELP[l]||HELP.en).copied;}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){prompt(url,url);});}
+    else prompt(url,url);
+  });
   window.addEventListener("languagechange",function(){
     try{if(localStorage.getItem("rovex_lang_mode")!=="manual"&&!localStorage.getItem("rovex_site_lang_manual"))applyLang(pickLang());}catch(e){}
   });
